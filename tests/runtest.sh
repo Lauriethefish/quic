@@ -101,20 +101,27 @@ func_tests()
 
 perf_tests()
 {
+	local mtu=1500
+	print_start "Performance Tests (IPv4, Disable 1RTT Encryption)"
+        daemon_run ./perf_test -l --pkey ./keys/server-key.pem \
+                                  --cert ./keys/server-cert.pem --no_crypt
+        ./perf_test --addr 127.0.0.1 --no_crypt --msg_len $mtu || return 1
+        daemon_stop "perf_test"
+
 	print_start "Performance Tests (IPv4)"
 	daemon_run ./perf_test -l --pkey ./keys/server-key.pem --cert ./keys/server-cert.pem
-	./perf_test --addr 127.0.0.1 || return 1
+	./perf_test --addr 127.0.0.1 --msg_len $mtu || return 1
 	daemon_stop "perf_test"
 
 	print_start "Performance Tests (IPv6, Disable 1RTT Encryption)"
 	daemon_run ./perf_test -l --pkey ./keys/server-key.pem \
 				  --cert ./keys/server-cert.pem --no_crypt
-	./perf_test --addr ::1 --no_crypt || return 1
+	./perf_test --addr ::1 --no_crypt --msg_len $mtu || return 1
 	daemon_stop "perf_test"
 
 	print_start "Performance Tests (IPv6)"
 	daemon_run ./perf_test -l --pkey ./keys/server-key.pem --cert ./keys/server-cert.pem
-	./perf_test --addr ::1 || return 1
+	./perf_test --addr ::1 --msg_len $mtu || return 1
 	daemon_stop "perf_test"
 }
 
